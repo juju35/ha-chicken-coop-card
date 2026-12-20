@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "En tids- eller tidsstempelenhed; tom: solnedgang",
     ed_low_level: "Lavt niveau",
     ed_low_level_helper: "Foder og vand på eller under dette niveau markeres",
+    ed_close_grace: "Frist efter lukketid",
+    ed_close_grace_helper: "Minutter lågen må stå åben derefter, før der advares",
     ed_show_subtitle: "Vis undertitlen",
     ed_illustration: "Illustreret top",
     ed_show_eggs_week: "Ugens æg",

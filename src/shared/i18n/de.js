@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "Eine Zeit- oder Zeitstempel-Entität; leer: Sonnenuntergang",
     ed_low_level: "Niedriger Stand",
     ed_low_level_helper: "Futter und Wasser auf oder unter diesem Wert werden markiert",
+    ed_close_grace: "Karenzzeit nach Schließzeit",
+    ed_close_grace_helper: "Minuten, die die Tür danach noch offen sein darf, bevor gewarnt wird",
     ed_show_subtitle: "Untertitel anzeigen",
     ed_illustration: "Illustrierte Kopfzeile",
     ed_show_eggs_week: "Eier der Woche",

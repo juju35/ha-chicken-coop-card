@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "En tids- eller tidsstämpelentitet; tom: solnedgång",
     ed_low_level: "Låg nivå",
     ed_low_level_helper: "Foder och vatten på eller under denna nivå markeras",
+    ed_close_grace: "Marginal efter stängningstid",
+    ed_close_grace_helper: "Minuter luckan får stå öppen efteråt innan varning",
     ed_show_subtitle: "Visa undertiteln",
     ed_illustration: "Illustrerad rubrik",
     ed_show_eggs_week: "Veckans ägg",

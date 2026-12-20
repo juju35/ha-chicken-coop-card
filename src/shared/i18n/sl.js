@@ -75,6 +75,8 @@ export default {
     ed_close_at_helper: "Entiteta časa ali časovnega žiga; prazno: sončni zahod",
     ed_low_level: "Nizka raven",
     ed_low_level_helper: "Krma in voda na tej ravni ali pod njo sta označeni",
+    ed_close_grace: "Odlog po zapiranju",
+    ed_close_grace_helper: "Minute, ko so vratca lahko še odprta, preden se sproži opozorilo",
     ed_show_subtitle: "Prikaži podnaslov",
     ed_illustration: "Ilustrirana glava",
     ed_show_eggs_week: "Jajca tega tedna",

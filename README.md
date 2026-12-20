@@ -28,8 +28,8 @@ An illustrated Lovelace card for a **chicken coop**: the automatic pop-hole door
 ## Features
 
 - **Pop-hole door**: open or closed, opening or closing, with the time it closes (sunset, or your own `close_at`) or opens again (sunrise); a cover, a switch, a lock or a door sensor
-- **Still open after sunset**: the card turns red and says so, so the fox does not get in
-- **Eggs today**, and **the eggs of the week** in a foldable section: one bar a day, today highlighted, the week's total; from the recorder (a sensor's daily statistics, or a counter's history)
+- **Still open after closing time**: `close_grace` minutes (30 by default) after sunset or your own `close_at`, a door still open turns the card red and says so, so the fox does not get in; the grace leaves time to doors that close a little after sunset
+- **Eggs today**, and **the eggs of the week** in a foldable section: one bar a day, today highlighted, the week's total; from the recorder (a sensor's daily statistics, or a counter's history). Each day's bar is that day's highest count, so the entity must count the eggs **of the day** (back to 0 at midnight, like a counter reset by an automation); a running total since the start would show growing bars
 - **Feed and water**: their level in %, amber at or under `low_level` (20 % by default), red under 10 %
 - **Inside temperature** and the **next sunset** (or sunrise) as a countdown
 - **Buttons**: close or open the door (`cover.close_cover` / `open_cover`, `switch.turn_on` / `turn_off`, `lock.lock` / `unlock`), and **+1 egg** for a counter or an input number
@@ -104,6 +104,7 @@ feed: sensor.coop_feeder_level
 water: sensor.coop_drinker_level
 temperature: sensor.coop_temperature
 close_at: input_datetime.coop_closing
+close_grace: 20
 low_level: 25
 
 # The banner alone on a phone dashboard
@@ -121,6 +122,7 @@ area: chicken_coop
 | `temperature` | string | found | Both: the temperature inside |
 | `hens` | string | found | Both: the number of hens (a sensor or a counter) |
 | `close_at` | string | sunset | Both: the door's closing time — a timestamp sensor or an input_datetime |
+| `close_grace` | number | `30` | Both: minutes a door may stay open after the closing time before it is flagged |
 | `low_level` | number | `20` | Both: feed and water at or under it are flagged (amber; red under 10 %) |
 | `title` | string | `Chicken coop` | Card title |
 | `show_title` | boolean | `true` | Both: show the title |

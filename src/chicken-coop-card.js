@@ -126,7 +126,7 @@ const CC_COLORS = { green: "var(--rc-ok)", amber: "#e8590c", blue: "#1c7ed6", cy
 class ChickenCoopCard extends RcCard {
   static tag = "chicken-coop-card";
   static i18n = CC_I18N;
-  static defaults = { illustration: true, illustration_theme: "auto", show_subtitle: true, show_eggs_week: true, animations: true, low_level: 20 };
+  static defaults = { illustration: true, illustration_theme: "auto", show_subtitle: true, show_eggs_week: true, animations: true, low_level: 20, close_grace: 30 };
 
   // The coop of the home: its door, found by name.
   static getStubConfig(hass) {
@@ -195,10 +195,8 @@ class ChickenCoopCard extends RcCard {
     if (!h?.callWS || !id || this._busy || this._config.show_eggs_week === false) return;
     this._busy = true;
     const now = Date.now();
-    const start = new Date(now);
-    start.setHours(0, 0, 0, 0);
-    start.setDate(start.getDate() - 6);
-    const range = { start_time: start.toISOString(), end_time: new Date(now).toISOString() };
+    const tz = rcZone(h);
+    const range = { start_time: new Date(rcDayStart(now, tz, -6)).toISOString(), end_time: new Date(now).toISOString() };
     let days = [];
     try {
       const r = await h.callWS({ type: "recorder/statistics_during_period", ...range, statistic_ids: [id], period: "day", types: ["max"] }).catch(() => null);
@@ -212,16 +210,15 @@ class ChickenCoopCard extends RcCard {
           const v = Number(p.s ?? p.state);
           const t = p.lu != null ? p.lu * 1000 : Date.parse(p.last_updated ?? p.last_changed);
           if (!Number.isFinite(v) || !Number.isFinite(t)) continue;
-          const d = new Date(t);
-          d.setHours(0, 0, 0, 0);
-          max.set(d.getTime(), Math.max(max.get(d.getTime()) ?? 0, v));
+          const d = rcDayStart(t, tz);
+          max.set(d, Math.max(max.get(d) ?? 0, v));
         }
         days = [...max].map(([t, n]) => ({ t, n }));
       }
     } finally {
       this._busy = false;
     }
-    this._ws = { id, days, day: new Date(now).toDateString() };
+    this._ws = { id, days, day: rcDayStart(now, tz) };
     this._sig = null;
     this._render();
   }
@@ -237,7 +234,7 @@ class ChickenCoopCard extends RcCard {
   _time(t) {
     try {
       const h = this._hass?.locale?.time_format;
-      return ccIntl(Intl.DateTimeFormat, this._lang(), { hour: "2-digit", minute: "2-digit", ...(h === "12" ? { hour12: true } : h === "24" ? { hour12: false } : {}) }).format(new Date(t));
+      return ccIntl(Intl.DateTimeFormat, this._lang(), { hour: "2-digit", minute: "2-digit", ...(h === "12" ? { hour12: true } : h === "24" ? { hour12: false } : {}), timeZone: rcZone(this._hass) }).format(new Date(t));
     } catch {
       return new Date(t).toTimeString().slice(0, 5);
     }
@@ -257,13 +254,16 @@ class ChickenCoopCard extends RcCard {
     const ids = this._ids();
     const now = Date.now();
     const ws = this._ws;
-    if (ids.eggs && h.callWS && !this._busy && c.show_eggs_week !== false && (!ws || ws.id !== ids.eggs || ws.day !== new Date(now).toDateString())) this._fetch();
+    if (ids.eggs && h.callWS && !this._busy && c.show_eggs_week !== false && (!ws || ws.id !== ids.eggs || ws.day !== rcDayStart(now, rcZone(h)))) this._fetch();
     const st = (id) => (id ? h.states[id] : undefined);
     const door = ids.door ? ccDoor(st(ids.door), ids.door) : null;
     const sun = h.states["sun.sun"];
     const below = sun ? sun.state === "below_horizon" : null;
-    const setting = ccTimeOf(st(c.close_at), now) ?? ccTimeOf(sun && { state: sun.attributes?.next_setting }, now);
-    const rising = ccTimeOf(sun && { state: sun.attributes?.next_rising }, now);
+    const tz = rcZone(h);
+    const setting = ccTimeOf(st(c.close_at), now, tz) ?? ccTimeOf(sun && { state: sun.attributes?.next_setting }, now, tz);
+    const rising = ccTimeOf(sun && { state: sun.attributes?.next_rising }, now, tz);
+    const grace = Math.max(0, Number(c.close_grace ?? 30)) * 60000;
+    const lastClose = ccLastClose({ closeSt: c.close_at ? st(c.close_at) : null, sun, now, tz });
     // Night: the sun is down, or the closing time of the day has passed.
     const night = below ?? (setting != null && setting <= now);
     const level = (id) => {
@@ -281,7 +281,7 @@ class ChickenCoopCard extends RcCard {
     let state;
     if (!ids.door && !ids.eggs && !ids.feed && !ids.water) state = "none";
     else if (ids.door && !door) state = "offline";
-    else if (door && door.open > 0 && night && !door.moving) state = "night_open";
+    else if (door && !door.moving && ccOverdue({ open: door.open > 0, lastClose, grace, now, below: !!below, rising, tz })) state = "night_open";
     else if ((feed != null && feed <= low) || (water != null && water <= low)) state = "low";
     else if (door?.moving) state = door.moving;
     else if (door) state = door.open > 0 ? "open" : "closed";
@@ -423,10 +423,9 @@ class ChickenCoopCard extends RcCard {
   // The eggs of the last 7 days (today last, highlighted), folded under its title until opened.
   _eggsWeek(m) {
     if (this._config.show_eggs_week === false || !m.ids.eggs || m.days.length < 2) return "";
-    const today = new Date(m.now);
-    today.setHours(0, 0, 0, 0);
+    const tz = rcZone(this._hass);
     const days = Array.from({ length: 7 }, (_, i) => {
-      const t = today.getTime() - (6 - i) * CC_DAY;
+      const t = rcDayStart(m.now, tz, i - 6);
       const d = m.days.find((x) => Math.abs(x.t - t) < CC_DAY / 2);
       return { t, n: i === 6 && m.eggs != null ? Math.max(m.eggs, d?.n ?? 0) : (d?.n ?? 0) };
     });
@@ -434,7 +433,7 @@ class ChickenCoopCard extends RcCard {
     const max = Math.max(1, ...days.map((d) => d.n));
     const day = (t) => {
       try {
-        return ccIntl(Intl.DateTimeFormat, this._lang(), { weekday: "narrow" }).format(new Date(t));
+        return ccIntl(Intl.DateTimeFormat, this._lang(), { weekday: "narrow", timeZone: tz }).format(new Date(t));
       } catch {
         return "";
       }
@@ -646,6 +645,7 @@ const ccSchema = (booleans) => (lang) => [
   { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
   { name: "hens", selector: { entity: { domain: ["sensor", "counter", "input_number"] } } },
   { name: "close_at", selector: { entity: { domain: ["sensor", "input_datetime"] } } },
+  { name: "close_grace", selector: { number: { min: 0, max: 180, step: 5, mode: "box", unit_of_measurement: "min" } } },
   { name: "low_level", selector: { number: { min: 0, max: 90, step: 5, mode: "box", unit_of_measurement: "%" } } },
   ...rcBooleans(...booleans),
   {
@@ -655,7 +655,7 @@ const ccSchema = (booleans) => (lang) => [
   ...rcAdvanced(CC_I18N, lang, "language"),
 ];
 
-const CC_HELPERS = ["area", "door", "eggs", "close_at", "low_level", "zoom", "language"];
+const CC_HELPERS = ["area", "door", "eggs", "close_at", "close_grace", "low_level", "zoom", "language"];
 
 const ChickenCoopCardEditor = rcEditor({
   card: ChickenCoopCard,

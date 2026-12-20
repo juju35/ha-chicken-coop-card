@@ -14,8 +14,8 @@ const settle = async () => {
 
 // A card whose shadow root answers every selector with nodes recording their click listeners; the eggs' history
 // fetched (callWS) before the test reads it.
-const make = async (tag, config, hass = makeHass({ now: NOW })) => {
-  const card = new cards[tag]();
+const make = async (tag, config, hass = makeHass({ now: NOW }), set = cards) => {
+  const card = new set[tag]();
   card.attachShadow();
   const nodes = {};
   card.shadowRoot.querySelector = (s) => (nodes[s] ||= fakeNode());
@@ -114,11 +114,47 @@ test("the eggs of the week unfold, fold back on a click elsewhere and when the c
   assert.match(html, /aria-expanded="true"/, "the last render is kept until the next one");
 });
 
+test("the door still open is flagged after the closing time and its grace, not at sunset itself", () => {
+  const sun = (state, nextSetting) => ({ state, attributes: { next_setting: new Date(nextSetting).toISOString() } });
+  const at = (h, m = 0) => new Date(2026, 10, 22, h, m).getTime();
+  const tomorrow1712 = new Date(2026, 10, 23, 17, 12).getTime();
+  const grace = 30 * 60000;
+  // Sunset at 17:12: open at 17:30 is within the grace, at 17:50 it is flagged; by day, never.
+  const rise = new Date(2026, 10, 23, 8, 5).getTime();
+  const last = (now) => cc.ccLastClose({ closeSt: null, sun: sun("below_horizon", tomorrow1712), now });
+  assert.equal(last(at(17, 30)), at(17, 12));
+  assert.equal(cc.ccOverdue({ open: true, lastClose: last(at(17, 30)), grace, now: at(17, 30), below: true, rising: rise }), false);
+  assert.equal(cc.ccOverdue({ open: true, lastClose: last(at(17, 50)), grace, now: at(17, 50), below: true, rising: rise }), true);
+  assert.equal(cc.ccLastClose({ closeSt: null, sun: sun("above_horizon", at(17, 12)), now: at(12) }), null);
+  // A closing time of 21:00 (a time helper): nothing at 20:00 though the sun is down, flagged at 21:40, and still in the
+  // early morning before sunrise; not the next day once the sun is up.
+  const closeSt = { state: "21:00:00", attributes: { has_date: false, hour: 21, minute: 0 } };
+  const lc = (now) => cc.ccLastClose({ closeSt, sun: null, now });
+  assert.equal(cc.ccOverdue({ open: true, lastClose: lc(at(20)), grace, now: at(20), below: true, rising: rise }), false);
+  assert.equal(cc.ccOverdue({ open: true, lastClose: lc(at(21, 40)), grace, now: at(21, 40), below: true, rising: rise }), true);
+  const early = new Date(2026, 10, 23, 5, 0).getTime();
+  assert.equal(cc.ccOverdue({ open: true, lastClose: lc(early), grace, now: early, below: true, rising: rise }), true);
+  const noon = new Date(2026, 10, 23, 12, 0).getTime();
+  assert.equal(cc.ccOverdue({ open: true, lastClose: lc(noon), grace, now: noon, below: false, rising: new Date(2026, 10, 24, 8, 5).getTime() }), false);
+  // A closing time before sunset (20:00 in summer, the sun still up): flagged the same evening.
+  const early20 = { state: "20:00:00", attributes: { has_date: false, hour: 20, minute: 0 } };
+  const t = at(20, 45);
+  assert.equal(cc.ccOverdue({ open: true, lastClose: cc.ccLastClose({ closeSt: early20, sun: null, now: t }), grace, now: t, below: false }), true);
+});
+
+test("a day starts at midnight in Home Assistant's time zone", () => {
+  const t = Date.parse("2026-11-22T20:00:00Z");
+  assert.equal(new Date(cc.rcDayStart(t, "Pacific/Auckland")).toISOString(), "2026-11-22T11:00:00.000Z");
+  assert.equal(new Date(cc.rcDayStart(t, "America/New_York", 1)).toISOString(), "2026-11-23T05:00:00.000Z");
+});
+
 test("states: closed, still open after sunset, low feed, opening, offline, no coop", async () => {
   const closed = await make("chicken-coop-card", AREA, makeHass({ now: NOW, door: "closed", position: 0 }));
   assert.equal(model(closed).state, "closed");
   assert.match(closed.shadowRoot.innerHTML, />Open door</);
-  const night = await make("chicken-coop-card", AREA, makeHass({ now: NOW, night: true }));
+  // 22:00, the sun set at 17:12: the door still open is flagged.
+  const NIGHT = new Date(2026, 10, 22, 22, 0).getTime();
+  const night = await make("chicken-coop-card", AREA, makeHass({ now: NIGHT, night: true }), load({ now: NIGHT }).cards);
   assert.equal(model(night).state, "night_open");
   assert.match(night.shadowRoot.innerHTML, /<span class="bpt">Still open<\/span>/);
   assert.match(night.shadowRoot.innerHTML, /Opens at sunrise · 08:05/);

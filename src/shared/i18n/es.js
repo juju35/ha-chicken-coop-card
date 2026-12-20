@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "Una entidad de hora o marca de tiempo; vacío: el atardecer",
     ed_low_level: "Nivel bajo",
     ed_low_level_helper: "El pienso y el agua en este nivel o por debajo se señalan",
+    ed_close_grace: "Margen tras la hora de cierre",
+    ed_close_grace_helper: "Minutos que la puerta puede seguir abierta después, antes del aviso",
     ed_show_subtitle: "Mostrar el subtítulo",
     ed_illustration: "Cabecera ilustrada",
     ed_show_eggs_week: "Huevos de la semana",

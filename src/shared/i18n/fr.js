@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "Une entité d'heure ou d'horodatage ; vide : le coucher du soleil",
     ed_low_level: "Niveau bas",
     ed_low_level_helper: "Grain et eau à ce niveau ou en dessous sont signalés",
+    ed_close_grace: "Délai après la fermeture",
+    ed_close_grace_helper: "Minutes pendant lesquelles la porte peut rester ouverte après l'heure, avant l'alerte",
     ed_show_subtitle: "Afficher le sous-titre",
     ed_illustration: "En-tête illustré",
     ed_show_eggs_week: "Œufs de la semaine",

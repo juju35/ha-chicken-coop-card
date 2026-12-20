@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "Een tijd- of tijdstempelentiteit; leeg: zonsondergang",
     ed_low_level: "Laag niveau",
     ed_low_level_helper: "Voer en water op of onder dit niveau worden gemeld",
+    ed_close_grace: "Speling na sluitingstijd",
+    ed_close_grace_helper: "Minuten dat de deur daarna nog open mag zijn vóór de waarschuwing",
     ed_show_subtitle: "Ondertitel tonen",
     ed_illustration: "Geïllustreerde kop",
     ed_show_eggs_week: "Eieren van de week",

@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "Un'entità ora o timestamp; vuoto: il tramonto",
     ed_low_level: "Livello basso",
     ed_low_level_helper: "Mangime e acqua a questo livello o sotto vengono segnalati",
+    ed_close_grace: "Tolleranza dopo la chiusura",
+    ed_close_grace_helper: "Minuti in cui la porta può restare aperta dopo l'orario, prima dell'avviso",
     ed_show_subtitle: "Mostra il sottotitolo",
     ed_illustration: "Intestazione illustrata",
     ed_show_eggs_week: "Uova della settimana",

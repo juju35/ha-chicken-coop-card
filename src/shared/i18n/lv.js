@@ -75,6 +75,8 @@ export default {
     ed_close_at_helper: "Laika vai laikspiedola vienība; tukšs: saulriets",
     ed_low_level: "Zems līmenis",
     ed_low_level_helper: "Barība un ūdens šajā līmenī vai zemāk tiek atzīmēti",
+    ed_close_grace: "Pielaide pēc slēgšanas",
+    ed_close_grace_helper: "Minūtes, cik ilgi durvis drīkst palikt atvērtas pēc tam, pirms brīdinājuma",
     ed_show_subtitle: "Rādīt apakšvirsrakstu",
     ed_illustration: "Ilustrēta galvene",
     ed_show_eggs_week: "Nedēļas olas",

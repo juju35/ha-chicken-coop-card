@@ -73,6 +73,8 @@ export default {
     ed_close_at_helper: "Entita času nebo časového razítka; prázdné: západ slunce",
     ed_low_level: "Nízká hladina",
     ed_low_level_helper: "Krmivo a voda na této úrovni nebo pod ní se označí",
+    ed_close_grace: "Tolerance po zavření",
+    ed_close_grace_helper: "Minuty, po které mohou dvířka ještě zůstat otevřená, než přijde upozornění",
     ed_show_subtitle: "Zobrazit podtitul",
     ed_illustration: "Ilustrovaná hlavička",
     ed_show_eggs_week: "Vejce za týden",

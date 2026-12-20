@@ -110,7 +110,7 @@ export const load = ({ now } = {}) => {
   const code = [read("shared"), ...cards.map((c) => `{\n${read(c)}}\n`)].join("\n");
   return vm.runInContext(
     `${code}
-    ({ RcCard, RC_I18N, CC_I18N, rcLang, ccEntities, ccDoor, ccTimeOf, ccAreaOf, customElements, window,
+    ({ RcCard, RC_I18N, CC_I18N, rcLang, ccEntities, ccDoor, ccTimeOf, ccAreaOf, ccLastClose, ccOverdue, rcDayStart, rcWall, customElements, window,
        cards: Object.fromEntries(${JSON.stringify([...cards, "chicken-coop-mini-card"])}.map((t) => [t, customElements.get(t)])) })`,
     ctx,
   );

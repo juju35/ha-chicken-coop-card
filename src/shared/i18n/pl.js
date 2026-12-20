@@ -73,6 +73,8 @@ export default {
     ed_close_at_helper: "Encja czasu lub znacznika czasu; puste: zachód słońca",
     ed_low_level: "Niski poziom",
     ed_low_level_helper: "Pasza i woda na tym poziomie lub niżej są oznaczane",
+    ed_close_grace: "Margines po godzinie zamknięcia",
+    ed_close_grace_helper: "Minuty, przez które drzwiczki mogą być jeszcze otwarte, zanim pojawi się alert",
     ed_show_subtitle: "Pokaż podtytuł",
     ed_illustration: "Ilustrowany nagłówek",
     ed_show_eggs_week: "Jaja z tygodnia",

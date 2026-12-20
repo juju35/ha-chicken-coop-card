@@ -73,6 +73,8 @@ export default {
     ed_close_at_helper: "O entitate de oră sau marcaj de timp; gol: apusul",
     ed_low_level: "Nivel scăzut",
     ed_low_level_helper: "Hrana și apa la acest nivel sau sub sunt semnalate",
+    ed_close_grace: "Toleranță după ora de închidere",
+    ed_close_grace_helper: "Minutele în care ușa poate rămâne deschisă după aceea, înainte de alertă",
     ed_show_subtitle: "Afișează subtitlul",
     ed_illustration: "Antet ilustrat",
     ed_show_eggs_week: "Ouăle săptămânii",

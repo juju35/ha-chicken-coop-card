@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "A time or timestamp entity; empty: sunset",
     ed_low_level: "Low level",
     ed_low_level_helper: "Feed and water at or under it are flagged",
+    ed_close_grace: "Grace after closing time",
+    ed_close_grace_helper: "Minutes the door may stay open after it, before the alert",
     ed_show_subtitle: "Show the subtitle",
     ed_illustration: "Illustrated header",
     ed_show_eggs_week: "Eggs of the week",

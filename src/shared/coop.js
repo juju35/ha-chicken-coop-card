@@ -69,14 +69,42 @@ export const ccIntl = (Kind, lang, opts) => {
 };
 
 // A time read from an entity: a timestamp sensor, or an input_datetime (today at its time).
-export const ccTimeOf = (st, now) => {
+export const ccTimeOf = (st, now, tz = undefined) => {
   if (!st || ["unavailable", "unknown", ""].includes(st.state)) return null;
   const a = st.attributes || {};
+  // A time without a date: that time today, in Home Assistant's time zone.
   if (a.has_date === false || (a.hour != null && !a.year)) {
-    const d = new Date(now);
-    d.setHours(Number(a.hour) || 0, Number(a.minute) || 0, 0, 0);
-    return d.getTime();
+    const d = rcParts(now, tz);
+    return rcWall(d.y, d.mo, d.d, Number(a.hour) || 0, Number(a.minute) || 0, tz);
   }
   const t = new Date(st.state).getTime();
   return Number.isFinite(t) ? t : null;
+};
+
+// The last moment the door should have closed by `now`: the closing time of today (of yesterday before it) when it is a
+// time of day, the closing date and time once passed, else the last sunset (the next one less a day, while the sun is
+// down). Null when none is known.
+export const ccLastClose = ({ closeSt, sun, now, tz }) => {
+  if (closeSt) {
+    const t = ccTimeOf(closeSt, now, tz);
+    if (t == null) return null;
+    const a = closeSt.attributes || {};
+    const timeOnly = a.has_date === false || (a.hour != null && !a.year);
+    if (t <= now) return t;
+    return timeOnly ? t - 864e5 : null;
+  }
+  if (sun?.state !== "below_horizon") return null;
+  const next = ccTimeOf({ state: sun.attributes?.next_setting }, now, tz);
+  return next == null ? null : next > now ? next - 864e5 : next;
+};
+
+// The door left open after its closing time, past the grace: the same day as that closing time (even with the sun still
+// up: a closing time set before sunset), or later while the night it began is not over (the sun down, rising less than
+// a day after it).
+export const ccOverdue = ({ open, lastClose, grace, now, below, rising, tz }) => {
+  if (!open || lastClose == null || now < lastClose + grace) return false;
+  const a = rcParts(lastClose, tz);
+  const b = rcParts(now, tz);
+  if (a.y === b.y && a.mo === b.mo && a.d === b.d) return true;
+  return !!below && rising != null && rising - lastClose < 864e5;
 };

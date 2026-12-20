@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "Idő vagy időbélyeg entitás; üres: napnyugta",
     ed_low_level: "Alacsony szint",
     ed_low_level_helper: "Az ezen a szinten vagy alatta lévő takarmány és víz jelölve",
+    ed_close_grace: "Türelmi idő zárás után",
+    ed_close_grace_helper: "Ennyi percig maradhat nyitva az ajtó utána, mielőtt riaszt",
     ed_show_subtitle: "Alcím megjelenítése",
     ed_illustration: "Illusztrált fejléc",
     ed_show_eggs_week: "A hét tojásai",

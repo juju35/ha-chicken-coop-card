@@ -73,6 +73,8 @@ export default {
     ed_close_at_helper: "Entitet vremena ili vremenske oznake; prazno: zalazak sunca",
     ed_low_level: "Nizak nivo",
     ed_low_level_helper: "Hrana i voda na ovom nivou ili ispod se označavaju",
+    ed_close_grace: "Tolerancija posle zatvaranja",
+    ed_close_grace_helper: "Minuti koliko vrata smeju ostati otvorena posle toga, pre upozorenja",
     ed_show_subtitle: "Prikaži podnaslov",
     ed_illustration: "Ilustrovano zaglavlje",
     ed_show_eggs_week: "Jaja ove nedelje",

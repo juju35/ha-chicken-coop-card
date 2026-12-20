@@ -71,6 +71,8 @@ export default {
     ed_close_at_helper: "Uma entidade de hora ou carimbo temporal; vazio: o pôr do sol",
     ed_low_level: "Nível baixo",
     ed_low_level_helper: "Ração e água neste nível ou abaixo são assinaladas",
+    ed_close_grace: "Margem após a hora de fecho",
+    ed_close_grace_helper: "Minutos que a porta pode ficar aberta depois, antes do alerta",
     ed_show_subtitle: "Mostrar o subtítulo",
     ed_illustration: "Cabeçalho ilustrado",
     ed_show_eggs_week: "Ovos da semana",
