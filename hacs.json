@@ -1,0 +1,7 @@
+{
+  "name": "Chicken Coop Card",
+  "render_readme": true,
+  "content_in_root": false,
+  "filename": "ha-chicken-coop-card.js",
+  "homeassistant": "2024.8.0"
+}
