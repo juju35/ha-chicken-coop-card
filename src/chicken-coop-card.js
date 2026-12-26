@@ -693,8 +693,7 @@ class ChickenCoopMiniCard extends rcMini(ChickenCoopCard, "chicken-coop-mini-car
     const c = this._config;
     const banner = c.illustration !== false;
     if (banner)
-      this.shadowRoot.innerHTML = `<style>${RC_BASE_STYLES}${this.constructor.styles}</style>
-      <ha-card class="lvl-${m.state} bn${this._dark() ? " dk" : ""}">${this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", m.none ? "" : status)}</ha-card>`;
+      this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", m.none ? "" : status));
     else this._paintMini({ level: m.state, icon: "mdi:bird", status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", bindChips: false, title: m.name });
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);

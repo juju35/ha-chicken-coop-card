@@ -1,6 +1,6 @@
 {
   "name": "ha-chicken-coop-card",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Illustrated Lovelace card for Home Assistant chicken coops: automatic door, eggs laid, feed and water levels, hens.",
   "repository": {
     "type": "git",
