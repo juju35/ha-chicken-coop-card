@@ -482,15 +482,13 @@ class ChickenCoopCard extends RcCard {
     if (m.none || m.state === "offline") {
       this._after = "";
       this._items = [];
-      this._paint(m.state, `${head}<div class="box hint">${rcEsc(this._t(m.none ? "no_coop" : "st_offline"))}</div>`, "", dk);
-      this._fitPill();
+      if (this._paint(m.state, `${head}<div class="box hint">${rcEsc(this._t(m.none ? "no_coop" : "st_offline"))}</div>`, "", dk)) this._fitPill();
       return;
     }
     this._after = this._eggsWeek(m) + this._actions(m);
     // The tiles, as the base card's items (its _paint binds each tile with its item).
     this._items = this._tileList(m);
-    this._paint(m.state, head, this._tilesHtml(this._items), dk);
-    this._fitPill();
+    if (this._paint(m.state, head, this._tilesHtml(this._items), dk)) this._fitPill();
   }
 
   _afterGrid() {
@@ -692,9 +690,10 @@ class ChickenCoopMiniCard extends rcMini(ChickenCoopCard, "chicken-coop-mini-car
             .join("");
     const c = this._config;
     const banner = c.illustration !== false;
-    if (banner)
-      this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", m.none ? "" : status));
-    else this._paintMini({ level: m.state, icon: "mdi:bird", status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", bindChips: false, title: m.name });
+    const drawn = banner
+      ? this._fill(`lvl-${m.state} bn${this._dark() ? " dk" : ""}`, this._banner(m, chips ? `<div class="rs">${chips}</div>` : "", m.none ? "" : status))
+      : this._paintMini({ level: m.state, icon: "mdi:bird", status: m.none ? "" : status, chips, cls: this._dark() ? " dk" : "", bindChips: false, title: m.name });
+    if (!drawn) return;
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
     for (const el of root.querySelectorAll(".r[data-id]")) if (el.dataset.id) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
