@@ -512,11 +512,11 @@ class ChickenCoopCard extends RcCard {
   }
 
   _bindAfter(root) {
-    root.querySelector(".fh")?.addEventListener("click", (ev) => {
+    rcOn(root.querySelector(".fh"), "click", (ev) => {
       ev.stopPropagation();
       this._fold(!this._eggsOpen);
     });
-    for (const b of root.querySelectorAll(".act")) b.addEventListener("click", (ev) => this._act(ev, b.dataset.act, b.dataset.close === "true"));
+    for (const b of root.querySelectorAll(".act")) rcOn(b, "click", (ev) => this._act(ev, b.dataset.act, b.dataset.close === "true"));
   }
 
   _act(ev, act, close) {
@@ -707,7 +707,7 @@ class ChickenCoopMiniCard extends rcMini(ChickenCoopCard, "chicken-coop-mini-car
     if (!drawn) return;
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".r[data-id]")) if (el.dataset.id) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".r[data-id]")) if (el.dataset.id) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
