@@ -134,7 +134,7 @@ area: chicken_coop
 | `show_eggs_week` | boolean | `true` | Both: the eggs of the week |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
 | `illustration_theme` | string | `auto` | Both: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
-| `animations` | boolean | `true` | Both: the hens peck and the door slides while it moves |
+| `animations` | boolean | `true` | Both: the hens peck and the door slides while it moves. `false` stops everything that moves in this card, its transitions too |
 | `columns` | number | `2` | YAML only: tiles per row (1–4) |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
